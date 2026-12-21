@@ -11,7 +11,7 @@ end
 function Base.:contains(A::Matrix{<:Real},b::Vector{<:Real},x::Vector{<:Real} ;tol=1e-10)
     n,m = size(A)
     for i = 1:m
-        (A[:,i]'*x > b[i]+tol) && return false
+        (dot(view(A,:,i),x) > b[i]+tol) && return false
     end
     return true 
 end

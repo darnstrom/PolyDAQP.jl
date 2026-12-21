@@ -52,18 +52,21 @@ using PGFPlotsX
 function vertex_connections(vss; cs=nothing)
     cs = isnothing(cs) ? collect(1:length(vss)) : cs
     nvmax = maximum(length(vs) for vs in vss)
-    offset = Int(0);
-    patches = zeros(0,nvmax+1); # vertex ids + color value
-    vtable = zeros(0,3); # x,y,z for vertices
+    npatches = sum(!isempty(vs) for (vs,_) in zip(vss,cs))
+    patches = zeros(npatches,nvmax+1); # vertex ids + color value
+    vtable = zeros(sum(length(vs) for (vs,_) in zip(vss,cs)),3); # x,y,z for vertices
+    offset,k = 0,0
     for (vs,c) in zip(vss,cs)
         nv = length(vs)
         nv == 0 && continue
-        patch = [fill(offset,nvmax-nv); collect(0:nv-1).+offset; c] # First part is padding
-        patches = vcat(patches,patch')
-
-        zcoords = length(vs[1]) > 2 ? getindex.(vs,3) : zeros(nv)
-        vtable = [vtable; getindex.(vs,1) getindex.(vs,2) zcoords] 
-
+        k += 1
+        patches[k,1:nvmax-nv] .= offset # First part is padding
+        patches[k,nvmax-nv+1:nvmax] = offset:offset+nv-1
+        patches[k,end] = c
+        for (i,v) in enumerate(vs)
+            vtable[offset+i,1:2] = view(v,1:2)
+            length(v) > 2 && (vtable[offset+i,3] = v[3])
+        end
         offset+=nv
     end
     return vtable, patches

@@ -18,6 +18,7 @@ export project,proj,proj⊥,intersect
 
 
 include("eliminate.jl")
+include("facetwalk.jl")
 export eliminate
 
 include("mappings.jl")
