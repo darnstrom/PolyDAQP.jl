@@ -29,14 +29,12 @@ Base.:+(v::Vector{<:Real},p::Polyhedron) = sum(p,v)
 function linear_transform(p::Polyhedron, F::Matrix{<:Real})
     m,n = size(F)
     if(m <= n)
-        Q = qr(F')
-        R1 = Q.R 
-        ny = size(R1,1)
-        nz = n-size(R1,1)
-        Q1,Q2 = Q.Q[:,1:ny],Q.Q[:,ny+1:end];
-        Alift = [inv(R1)*Q1'*p.A; Q2'*p.A] 
-
-        Ar,br = eliminate(Alift,p.b,collect(ny+1:ny+nz))
+        # Partition x = (xB,xN) with F[:,B] invertible => xB = F[:,B]\(y-F[:,N]*xN)
+        ids = lu(F').p
+        B,N = ids[1:m],ids[m+1:n]
+        AB = F[:,B]'\p.A[B,:]
+        Alift = [AB; p.A[N,:]-F[:,N]'*AB]
+        Ar,br = eliminate(Alift,p.b,collect(m+1:n))
         return Polyhedron(Ar,br)
     else # m > n
         #TODO (will lead to a lower dimensional...) 
